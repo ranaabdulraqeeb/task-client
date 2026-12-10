@@ -1,0 +1,169 @@
+import { useCallback, useEffect, useState } from "react";
+import api from "../api/axios";
+import { useAuth } from "../hooks/useAuth";
+
+export function Dashboard() {
+  const { logout } = useAuth();
+
+  // User states
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Task list, filter & pagination states
+  const [tasks, setTasks] = useState([]);
+  const [tasksLoading, setTasksLoading] = useState(true);
+  const [tasksError, setTasksError] = useState("");
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
+  // Create task states
+  const [title, setTitle] = useState("");
+  const [createError, setCreateError] = useState("");
+
+  // Fetch logged-in user
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const res = await api.get("/auth/me");
+        setUser(res.data.user);
+      } catch (err) {
+        setError(err.response?.data?.message || "Something went wrong");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  // Callback for  status or page changes
+  const fetchTasks = useCallback(async () => {
+    setTasksLoading(true);
+    setTasksError("");
+
+    try {
+      const params = { page };
+      if (status) {
+        params.status = status;
+      }
+
+      const res = await api.get("/tasks", { params });
+      setTasks(res.data.tasks);
+      setTotalPages(res.data.totalPages || 1);
+    } catch (err) {
+      setTasksError(err.response?.data?.message || "Failed to load tasks");
+    } finally {
+      setTasksLoading(false);
+    }
+
+  }, [status, page]);
+
+
+  //Calliback to fetchTasks
+  useEffect(() => {
+    fetchTasks();
+  }, [fetchTasks]);
+
+  const handleStatusChange = (e) => {
+    setStatus(e.target.value);
+    setPage(1); // Reset to page 1 on filter change
+  };
+
+  const handleCreate = async (e) => {
+    e.preventDefault();
+    setCreateError("");
+
+    try {
+      setTitle("");
+      await api.post("/tasks", { title });
+      await fetchTasks();
+    } catch (err) {
+      setCreateError(err.response?.data?.message || "Failed to create task");
+    }
+  };
+
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>{error}</p>;
+
+  return (
+    <div>
+      <h1>Welcome, {user.name}</h1>
+      <button onClick={logout}>Logout</button>
+
+      <h2>Your Tasks</h2>
+
+      {/* Status Filter Dropdown */}
+      <div>
+        <label >Filter by status: </label>
+        <select
+          value={status}
+          onChange={handleStatusChange}
+        >
+          <option value="">All</option>
+          <option value="todo">Todo</option>
+          <option value="in-progress">In Progress</option>
+          <option value="done">Done</option>
+        </select>
+      </div>
+
+      {/* Tasks List */}
+      {tasksLoading ? (
+        <p>Loading tasks...</p>
+      ) : tasksError ? (
+        <p>{tasksError}</p>
+      ) : tasks.length === 0 ? (
+        <p>No tasks yet</p>
+      ) : (
+        <ul>
+          {tasks.map((task) => (
+            <li key={task.id}>
+              <strong>{task.title}</strong> — {task.status} (
+              {task.due_date
+                ? new Date(task.due_date).toLocaleDateString()
+                : "No due date"}
+              )
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/*Submit Task */}
+      <form onSubmit={handleCreate}>
+        <input
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="New task title"
+        />
+        <button type="submit">Add Task</button>
+        {createError && <p>{createError}</p>}
+      </form>
+
+
+
+      {/* Pagination Controls */}
+      <div>
+        <button
+          onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
+          disabled={page <= 1 || tasksLoading}
+        >
+          Prev
+        </button>
+
+        <span>
+          {" "}
+          Page {page} of {totalPages}{" "}
+        </span>
+
+        <button
+          onClick={() => setPage((prev) => Math.min(prev + 1, totalPages))}
+          disabled={page >= totalPages || tasksLoading}
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  );
+}

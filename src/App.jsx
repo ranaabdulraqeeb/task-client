@@ -4,14 +4,15 @@ import { Routes, Route } from "react-router-dom";
 // import { useAuth } from "../src/hooks/useAuth"
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import Login from "./pages/Login";
+import { Dashboard } from "./pages/Dashboard";
 
 function App() {
   //  const { token, login, logout } = useAuth();
 
   return (
     <Routes>
-      <Route path="login" element={<Login/>} />
-      <Route path="/" element={<ProtectedRoute> <h1>Dashboard</h1></ProtectedRoute>} />
+      <Route path="login" element={<Login />} />
+      <Route path="/" element={<ProtectedRoute> <Dashboard /></ProtectedRoute>} />
     </Routes>
   )
 }
