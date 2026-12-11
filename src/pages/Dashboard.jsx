@@ -22,6 +22,9 @@ export function Dashboard() {
   const [title, setTitle] = useState("");
   const [createError, setCreateError] = useState("");
 
+  // Delete Task state
+  const [deleteError, setDeleteError] = useState("");
+
   // Fetch logged-in user
   useEffect(() => {
     const fetchUser = async () => {
@@ -84,6 +87,21 @@ export function Dashboard() {
     }
   };
 
+  const handleDelete = async (id) => {
+    if (!window.confirm("Delete this task?")) return;
+    setDeleteError("");
+    try {
+      await api.delete(`/tasks/${id}`)
+      if (tasks.length === 1 && page > 1) {
+        setPage((prev) => prev - 1);
+      } else {
+        await fetchTasks();
+      }
+    } catch (err) {
+      setDeleteError(err.response?.data?.message || "Failed to delete Task")
+    }
+  }
+
   if (loading) return <p>Loading...</p>;
   if (error) return <p>{error}</p>;
 
@@ -93,7 +111,8 @@ export function Dashboard() {
       <button onClick={logout}>Logout</button>
 
       <h2>Your Tasks</h2>
-
+      {/* Delete Task Error */}
+      {deleteError && <p>{deleteError}</p>}
       {/* Status Filter Dropdown */}
       <div>
         <label >Filter by status: </label>
@@ -124,6 +143,7 @@ export function Dashboard() {
                 ? new Date(task.due_date).toLocaleDateString()
                 : "No due date"}
               )
+              <button onClick={() => handleDelete(task.id)} >Delete</button>
             </li>
           ))}
         </ul>
