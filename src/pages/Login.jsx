@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import api from "../api/axios";
 import { useAuth } from "../hooks/useAuth";
 
@@ -14,7 +14,7 @@ function Login() {
 
   if (token) {
     return <Navigate to="/" replace />;
-  } 
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -66,6 +66,9 @@ function Login() {
         <button type="submit" disabled={loading}>
           {loading ? "Logging in..." : "Login"}
         </button>
+
+        <p>Don't have account?</p>
+        <Link to="/register" >Register Account</Link>
       </form>
     </div>
   );
