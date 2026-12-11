@@ -102,6 +102,16 @@ export function Dashboard() {
     }
   }
 
+  const handleTaskStatusUpdate = async (id, newStatus) => {
+    setDeleteError("");
+    try {
+      await api.patch(`/tasks/${id}`, { status: newStatus })
+      await fetchTasks();
+    } catch (err) {
+      setDeleteError(err.response?.data?.message || "Failed to update status")
+    }
+  }
+
   if (loading) return <p>Loading...</p>;
   if (error) return <p>{error}</p>;
 
@@ -143,6 +153,16 @@ export function Dashboard() {
                 ? new Date(task.due_date).toLocaleDateString()
                 : "No due date"}
               )
+
+              <select
+                value={task.status}
+                onChange={(e) => handleTaskStatusUpdate(task.id, e.target.value)}
+              >
+                <option value="todo">Todo</option>
+                <option value="in-progress">In Progress</option>
+                <option value="done">Done</option>
+              </select>
+
               <button onClick={() => handleDelete(task.id)} >Delete</button>
             </li>
           ))}
