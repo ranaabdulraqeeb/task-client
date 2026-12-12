@@ -23,7 +23,10 @@ export function Dashboard() {
   const [createError, setCreateError] = useState("");
 
   // Delete Task state
-  const [deleteError, setDeleteError] = useState("");
+  const [actionError, setactionError] = useState("");
+
+  // Sort-Order state
+  const [sortBy, setSortBy] = useState("created_at-desc");
 
   // Fetch logged-in user
   useEffect(() => {
@@ -47,7 +50,9 @@ export function Dashboard() {
     setTasksError("");
 
     try {
-      const params = { page };
+      const [sort, order] = sortBy.split("-");
+
+      const params = { page, sort , order };
       if (status) {
         params.status = status;
       }
@@ -61,7 +66,7 @@ export function Dashboard() {
       setTasksLoading(false);
     }
 
-  }, [status, page]);
+  }, [status, page, sortBy]);
 
 
   //Calliback to fetchTasks
@@ -89,7 +94,7 @@ export function Dashboard() {
 
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this task?")) return;
-    setDeleteError("");
+    setactionError("");
     try {
       await api.delete(`/tasks/${id}`)
       if (tasks.length === 1 && page > 1) {
@@ -98,23 +103,32 @@ export function Dashboard() {
         await fetchTasks();
       }
     } catch (err) {
-      setDeleteError(err.response?.data?.message || "Failed to delete Task")
+      setactionError(err.response?.data?.message || "Failed to delete Task")
     }
   }
 
   const handleTaskStatusUpdate = async (id, newStatus) => {
-    setDeleteError("");
+    setactionError("");
     try {
       await api.patch(`/tasks/${id}`, { status: newStatus })
       await fetchTasks();
     } catch (err) {
-      setDeleteError(err.response?.data?.message || "Failed to update status")
+      setactionError(err.response?.data?.message || "Failed to update status")
     }
   }
+
+
+  const handleSortChange = (e) => {
+    setSortBy(e.target.value);
+    setPage(1); // Sort change sets to page 1
+  };
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p>{error}</p>;
 
+
+
+  //return values
   return (
     <div>
       <h1>Welcome, {user.name}</h1>
@@ -122,7 +136,7 @@ export function Dashboard() {
 
       <h2>Your Tasks</h2>
       {/* Delete Task Error */}
-      {deleteError && <p>{deleteError}</p>}
+      {actionError && <p>{actionError}</p>}
       {/* Status Filter Dropdown */}
       <div>
         <label >Filter by status: </label>
@@ -136,6 +150,14 @@ export function Dashboard() {
           <option value="done">Done</option>
         </select>
       </div>
+      <label htmlFor="sort-by"> Sort by: </label>
+      <select id="sort-by" value={sortBy} onChange={handleSortChange}>
+        <option value="created_at-desc">Newest first</option>
+        <option value="created_at-asc">Oldest first</option>
+        <option value="due_date-asc">Due date (earliest)</option>
+        <option value="title-asc">Title (A-Z)</option>
+        <option value="title-desc">Title (Z-A)</option>
+      </select>
 
       {/* Tasks List */}
       {tasksLoading ? (
