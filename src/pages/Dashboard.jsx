@@ -357,7 +357,7 @@ export function Dashboard() {
 
           <form
             onSubmit={handleCreate}
-            className="flex flex-col gap-3 sm:flex-ro sm:items-end"
+            className="flex flex-col gap-3 sm:flex-row sm:items-end"
           >
             <div className="relative min-w-0 flex-1 space-y-3">
               <input
