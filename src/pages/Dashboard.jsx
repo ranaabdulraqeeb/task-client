@@ -21,6 +21,8 @@ export function Dashboard() {
 
   // Create task states
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [dueDate, setDueDate] = useState("");
   const [createError, setCreateError] = useState("");
 
   // Delete Task state
@@ -82,9 +84,15 @@ export function Dashboard() {
     e.preventDefault();
     setCreateError("");
 
+    const body = { title };
+    if (description.trim()) body.description = description.trim();
+    if (dueDate) body.due_date = dueDate;
+
     try {
-      await api.post("/tasks", { title });
+      await api.post("/tasks", body);
       setTitle("");
+      setDescription("");
+      setDueDate("");
       await fetchTasks();
     } catch (err) {
       setCreateError(err.response?.data?.message || "Failed to create task");
@@ -349,9 +357,9 @@ export function Dashboard() {
 
           <form
             onSubmit={handleCreate}
-            className="flex flex-col gap-3 sm:flex-row"
+            className="flex flex-col gap-3 sm:flex-ro sm:items-end"
           >
-            <div className="relative min-w-0 flex-1">
+            <div className="relative min-w-0 flex-1 space-y-3">
               <input
                 type="text"
                 value={title}
@@ -359,11 +367,24 @@ export function Dashboard() {
                 placeholder="What needs to be done?"
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
               />
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Description (optional)"
+                rows={2}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+              />
+              <input
+                type="date"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition-all hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+              />
             </div>
 
             <button
               type="submit"
-              className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition-all hover:-translate-y-0.5 hover:from-indigo-700 hover:to-violet-700 hover:shadow-xl"
+              className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition-all hover:-translate-y-0.5 hover:from-indigo-700 hover:to-violet-700 hover:shadow-xl whitespace-nowrap"
             >
               <svg
                 className="h-4 w-4"
@@ -524,13 +545,12 @@ export function Dashboard() {
                     {/* Task Information */}
                     <div className="flex min-w-0 flex-1 items-start gap-4">
                       <div
-                        className={`mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
-                          task.status === "done"
-                            ? "bg-emerald-50 text-emerald-600"
-                            : task.status === "in-progress"
+                        className={`mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${task.status === "done"
+                          ? "bg-emerald-50 text-emerald-600"
+                          : task.status === "in-progress"
                             ? "bg-blue-50 text-blue-600"
                             : "bg-amber-50 text-amber-600"
-                        }`}
+                          }`}
                       >
                         <svg
                           className="h-5 w-5"
@@ -565,31 +585,33 @@ export function Dashboard() {
                         <h3 className="break-words text-sm font-bold text-slate-800 sm:text-base">
                           {task.title}
                         </h3>
+                        {task.description && (
+                          <p className="mt-1 break-words text-sm text-slate-500">
+                            {task.description}
+                          </p>)}
 
                         <div className="mt-2 flex flex-wrap items-center gap-2">
                           <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${
-                              task.status === "done"
-                                ? "bg-emerald-50 text-emerald-700"
-                                : task.status === "in-progress"
+                            className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${task.status === "done"
+                              ? "bg-emerald-50 text-emerald-700"
+                              : task.status === "in-progress"
                                 ? "bg-blue-50 text-blue-700"
                                 : "bg-amber-50 text-amber-700"
-                            }`}
+                              }`}
                           >
                             <span
-                              className={`mr-1.5 h-1.5 w-1.5 rounded-full ${
-                                task.status === "done"
-                                  ? "bg-emerald-500"
-                                  : task.status === "in-progress"
+                              className={`mr-1.5 h-1.5 w-1.5 rounded-full ${task.status === "done"
+                                ? "bg-emerald-500"
+                                : task.status === "in-progress"
                                   ? "bg-blue-500"
                                   : "bg-amber-500"
-                              }`}
+                                }`}
                             />
                             {task.status === "in-progress"
                               ? "In Progress"
                               : task.status === "done"
-                              ? "Done"
-                              : "Todo"}
+                                ? "Done"
+                                : "Todo"}
                           </span>
 
                           <span className="flex items-center gap-1.5 text-xs text-slate-400">
