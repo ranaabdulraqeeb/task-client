@@ -28,6 +28,9 @@ export function Dashboard() {
   // Delete Task state
   const [actionError, setActionError] = useState("");
 
+  // Delete confirmation 
+  const [taskToDelete, setTaskToDelete] = useState(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
   // Sort-Order state
   const [sortBy, setSortBy] = useState("created_at-desc");
 
@@ -99,12 +102,21 @@ export function Dashboard() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm("Delete this task?")) return;
+  const handleDelete = (id) => {
     setActionError("");
+    setTaskToDelete(id);
+  };
+
+  const confirmDelete = async () => {
+    if (taskToDelete === null) return;
+
+    setActionError("");
+    setDeleteLoading(true);
 
     try {
-      await api.delete(`/tasks/${id}`);
+      await api.delete(`/tasks/${taskToDelete}`);
+
+      setTaskToDelete(null);
 
       if (tasks.length === 1 && page > 1) {
         setPage((prev) => prev - 1);
@@ -112,7 +124,11 @@ export function Dashboard() {
         await fetchTasks();
       }
     } catch (err) {
-      setActionError(err.response?.data?.message || "Failed to delete Task");
+      setActionError(
+        err.response?.data?.message || "Failed to delete Task"
+      );
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -306,7 +322,7 @@ export function Dashboard() {
         </section>
 
         {/* Global Action Error */}
-        {actionError && (
+        {actionError && taskToDelete === null && (
           <div className="mb-6 flex items-start gap-3 rounded-xl border border-red-100 bg-red-50 px-4 py-4 text-sm text-red-600">
             <svg
               className="mt-0.5 h-5 w-5 shrink-0"
@@ -745,6 +761,128 @@ export function Dashboard() {
                 </div>
               </div>
             )}
+
+
+
+            {/* Delete Confirmation Modal */}
+            {taskToDelete !== null && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
+
+                <div
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="delete-modal-title"
+                  className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-8"
+                >
+                  {/* Delete Icon */}
+                  <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+                    <svg
+                      className="h-7 w-7"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M3 6h18m-2 0l-1 14H6L5 6m3 0V4a1 1 0 011-1h6a1 1 0 011 1v2m-5 4v6m4-6v6"
+                      />
+                    </svg>
+                  </div>
+
+                  {/* Modal Content */}
+                  <h2
+                    id="delete-modal-title"
+                    className="text-xl font-bold text-slate-900"
+                  >
+                    Delete this task?
+                  </h2>
+
+                  <p className="mt-3 text-sm leading-6 text-slate-500">
+                    Are you sure you want to delete{" "}
+                    <span className="font-semibold text-slate-800">
+                      {tasks.find((task) => task.id === taskToDelete)?.title ||
+                        "this task"}
+                    </span>
+                    ? This action cannot be undone.
+                  </p>
+
+                  {/* Delete Error */}
+                  {actionError && (
+                    <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+                      {actionError}
+                    </p>
+                  )}
+
+                  {/* Modal Buttons */}
+                  <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+
+                    <button
+                      type="button"
+                      disabled={deleteLoading}
+                      onClick={() => {
+                        setTaskToDelete(null);
+                        setActionError("");
+                      }}
+                      className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={deleteLoading}
+                      onClick={confirmDelete}
+                      className="flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-red-500/20 transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {deleteLoading ? (
+                        <>
+                          <svg
+                            className="h-4 w-4 animate-spin"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                          >
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="4"
+                            />
+                            <path
+                              className="opacity-75"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                            />
+                          </svg>
+                          Deleting...
+                        </>
+                      ) : (
+                        <>
+                          <svg
+                            className="h-4 w-4"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M3 6h18m-2 0l-1 14H6L5 6m3 0V4a1 1 0 011-1h6a1 1 0 011 1v2"
+                            />
+                          </svg>
+                          Delete Task
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
           </div>
         </section>
 
@@ -754,6 +892,7 @@ export function Dashboard() {
             TaskFlow · Stay organized, stay productive.
           </p>
         </footer>
+
       </main>
     </div>
   );
