@@ -24,6 +24,7 @@ export function Dashboard() {
   const [description, setDescription] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [createError, setCreateError] = useState("");
+  const [creating, setCreating] = useState(false);
 
   // Delete Task state
   const [actionError, setActionError] = useState("");
@@ -86,6 +87,7 @@ export function Dashboard() {
   const handleCreate = async (e) => {
     e.preventDefault();
     setCreateError("");
+    setCreating(true);
 
     const body = { title };
     if (description.trim()) body.description = description.trim();
@@ -99,6 +101,8 @@ export function Dashboard() {
       await fetchTasks();
     } catch (err) {
       setCreateError(err.response?.data?.message || "Failed to create task");
+    }finally{
+      setCreating(false);
     }
   };
 
@@ -400,6 +404,7 @@ export function Dashboard() {
 
             <button
               type="submit"
+              disabled={creating}
               className="flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition-all hover:-translate-y-0.5 hover:from-indigo-700 hover:to-violet-700 hover:shadow-xl whitespace-nowrap"
             >
               <svg
