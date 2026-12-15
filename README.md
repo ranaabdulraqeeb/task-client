@@ -9,6 +9,9 @@ A React frontend for the [Task API](https://github.com/ranaabdulraqeeb/task-api)
 
 > The backend runs on a free plan and goes to sleep after 15 minutes without traffic. The first request after that can take up to a minute, so the first login may be slow.
 
+## Demo Account
+- Email: demo@gmail.com
+- Password: demo12345
 ## Screenshots
 ![Login page](docs/Desktop-Dashboard.png)
 ![Desktop Dashboard](docs/Mobile-Login.png)
