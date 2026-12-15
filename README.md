@@ -27,7 +27,6 @@ A React frontend for the [Task API](https://github.com/ranaabdulraqeeb/task-api)
 - Loading, error and empty states on every screen
 - Responsive layout styled with Tailwind CSS
 
-## Tech Stack
 
 - React 19 + Vite
 - React Router 7
