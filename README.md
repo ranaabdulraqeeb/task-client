@@ -1,7 +1,19 @@
 # TaskFlow Client
 
-A React frontend for the [Task API](https://github.com/ranaabdulraqeeb/task-client.git). Users can register, log in and manage their personal tasks from a responsive dashboard.
+A React frontend for the [Task API](https://github.com/ranaabdulraqeeb/task-api). Users can register, log in and manage their personal tasks from a responsive dashboard.
 
+## Live Demo
+
+- App: https://task-client-fawn.vercel.app
+- API: https://task-api-tcju.onrender.com
+
+> The backend runs on a free plan and goes to sleep after 15 minutes without traffic. The first request after that can take up to a minute, so the first login may be slow.
+
+## Screenshots
+![Login page](docs/Desktop-Dashboard.png)
+![Desktop Dashboard](docs/Mobile-Login.png)
+![Mobile dashboard view](docs/Mobile-Dashboard.png)
+![Mobile login view](docs/Mobile-Login.png)
 ## Features
 
 - Register and login with JWT authentication
@@ -11,7 +23,7 @@ A React frontend for the [Task API](https://github.com/ranaabdulraqeeb/task-clie
 - Sort by newest, oldest, due date or title
 - Pagination with Previous / Next buttons
 - Update a task's status from a dropdown
-- Delete a task with a confirmation prompt
+- Delete a task with a custom confirmation modal
 - Loading, error and empty states on every screen
 - Responsive layout styled with Tailwind CSS
 
@@ -20,17 +32,18 @@ A React frontend for the [Task API](https://github.com/ranaabdulraqeeb/task-clie
 - React 19 + Vite
 - React Router 7
 - Axios (request and response interceptors)
-- Tailwind CSS
+- Tailwind CSS 4
+- Deployed on Vercel
 
 ## Prerequisites
 
-- Node.js 18 or newer
-- The [task-api](https://github.com/<your-username>/task-api) backend running on `http://localhost:5001`
+- Node.js 20.19 or newer (required by Vite)
+- The [task-api](https://github.com/ranaabdulraqeeb/task-api) backend running on `http://localhost:5001`, or use the live API URL above
 
 ## Getting Started
 
 ```bash
-git clone https://github.com/<your-username>/task-client.git
+git clone https://github.com/ranaabdulraqeeb/task-client.git
 cd task-client
 npm install
 cp .env.example .env
@@ -45,7 +58,7 @@ Open http://localhost:5173
 
 | Variable | Description | Example |
 |---|---|---|
-| `VITE_API_URL` | Base URL of the Task API | `http://localhost:5001` |
+| `VITE_API_URL` | Base URL of the Task API (no trailing slash) | `http://localhost:5001` |
 
 Vite only exposes variables that start with `VITE_`. Restart the dev server after changing `.env`.
 
@@ -94,21 +107,27 @@ The dashboard talks to these API endpoints:
 
 Changing the filter or the sort order resets the list to page 1. Deleting the last task on a page moves the user to the previous page.
 
-## Screenshots
+## Deployment
 
-Add screenshots to a `docs/` folder and link them here:
+The app is deployed on Vercel, connected to the GitHub repository.
 
-```md
-![Login](docs/login.png)
-![Dashboard](docs/dashboard.png)
-```
+- Framework preset: Vite (build command `npm run build`, output directory `dist`)
+- Environment variable `VITE_API_URL` is set to the live API URL in the Vercel project settings. Vite writes it into the code at build time, so after changing it the project must be redeployed.
+- `vercel.json` rewrites every route to `index.html`, so refreshing a page such as `/login` works with React Router.
+- The API must allow this site's URL through its `CLIENT_URL` environment variable (CORS).
+
+## Known Limitations
+
+- The JWT is stored in `localStorage`, which is simple but exposed to XSS. A production app would use an HttpOnly cookie.
+- No automated tests yet.
 
 ## Roadmap
 
-- Custom delete confirmation modal
 - Edit task title, description and due date
 - Task statistics (`GET /tasks/stats`)
+- Admin page for users with the `admin` role
+- Close the delete modal with the Esc key
 
 ## Related
 
-- Backend: [task-api](https://github.com/<your-username>/task-api)
+- Backend: [task-api](https://github.com/ranaabdulraqeeb/task-api)
